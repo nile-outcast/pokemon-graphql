@@ -1,5 +1,5 @@
-import React, { ChangeEvent, useCallback, useState } from 'react';
-import { BaseInput, TitleH3 } from 'src/components/ui';
+import { ChangeEvent, useCallback, useState } from 'react';
+import { BaseInput } from 'src/components/ui';
 import { useDebounce } from 'src/hooks';
 import styled from 'styled-components';
 
@@ -28,10 +28,6 @@ export const Filters = (): JSX.Element => {
 
   return (
     <Container>
-      <Title>
-        800 <strong>Pokemons</strong> for you to choose your favorite
-      </Title>
-
       <SearchInput
         value={text}
         onChange={handleChange}
@@ -57,15 +53,6 @@ const Container = styled.div`
 
   @media ${({ theme }) => theme.breakpoints.mobile} {
     padding: 0 8px;
-  }
-`;
-
-const Title = styled(TitleH3)`
-  margin: 0 4px;
-  margin-bottom: 34px;
-
-  @media ${({ theme }) => theme.breakpoints.mobile} {
-    margin-bottom: 29px;
   }
 `;
 

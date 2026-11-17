@@ -1,6 +1,6 @@
 import React from 'react';
 import { useHistory } from 'react-router-dom';
-import { useGetPokemons } from 'src/apollo/queries/apollo-hooks';
+import { useGetPokemons, useGetStatsRange } from 'src/apollo/queries/apollo-hooks';
 import { Footer } from 'src/components';
 import { TitleH3 } from 'src/components/ui';
 import { useIntersectionObserver } from 'src/hooks';
@@ -40,7 +40,9 @@ export default function Pokedex(): React.ReactElement {
     gridContainerRef.current?.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
   }, [params]);
 
-  const { data, loading, fetchMore } = useGetPokemons({
+  const { statsRange } = useGetStatsRange();
+
+  const { data, error, loading, fetchMore } = useGetPokemons({
     limit: limit,
     ...params,
   });
@@ -67,13 +69,29 @@ export default function Pokedex(): React.ReactElement {
 
   return (
     <>
-      {activePokemonId && <PokemonCardModal id={activePokemonId} closeModal={handleCloseModal} />}
+      {activePokemonId && (
+        <PokemonCardModal
+          id={activePokemonId}
+          closeModal={handleCloseModal}
+          statsRange={statsRange}
+        />
+      )}
 
       <Container>
         <Content>
+          <Title>
+            {total ? total : ''} <strong>Pokemons</strong> for you to choose your favorite
+          </Title>
+
           <Filters />
 
-          {!loading && data?.pokemon.length === 0 ? (
+          {error ? (
+            <Notification>
+              {error.message}
+              <br />
+              Try to reload the page
+            </Notification>
+          ) : !loading && data && data.pokemon.length === 0 ? (
             <Notification>Incorrect filters</Notification>
           ) : (
             <GridContainer ref={gridContainerRef}>
@@ -127,6 +145,15 @@ const Content = styled.div`
 
   @media ${({ theme }) => theme.breakpoints.mobile} {
     padding: 20px 20px 0;
+  }
+`;
+
+const Title = styled(TitleH3)`
+  margin: 0 4px;
+  margin-bottom: 34px;
+
+  @media ${({ theme }) => theme.breakpoints.mobile} {
+    margin-bottom: 29px;
   }
 `;
 

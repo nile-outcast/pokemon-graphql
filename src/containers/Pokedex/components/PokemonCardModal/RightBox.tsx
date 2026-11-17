@@ -1,4 +1,4 @@
-import { FullPokemon, StatLabel } from 'src/apollo/types';
+import { FullPokemon, StatLabel, StatsRange } from 'src/apollo/types';
 import { StatBar } from 'src/components/ui';
 import { dataValidation, getTextFormat } from 'src/utils';
 import styled from 'styled-components';
@@ -8,6 +8,7 @@ import { RightBoxHeader } from './RightBoxHeader';
 
 type Props = {
   pokemon?: FullPokemon;
+  statsRange: StatsRange;
 };
 
 const flatAbilities = (pokemon?: FullPokemon): string => {
@@ -21,7 +22,7 @@ const flatAbilities = (pokemon?: FullPokemon): string => {
   );
 };
 
-export const RightBox = ({ pokemon }: Props): JSX.Element => (
+export const RightBox = ({ pokemon, statsRange }: Props): JSX.Element => (
   <Container>
     <RightBoxHeader pokemon={pokemon} />
 
@@ -36,6 +37,7 @@ export const RightBox = ({ pokemon }: Props): JSX.Element => (
           <StatBar
             title={StatLabel.hp}
             baseStat={pokemon?.pokemonstats.at(0)?.base_stat}
+            maxStat={statsRange.hp.max}
             isEmptyData={!pokemon}
           />
         </div>
@@ -44,6 +46,7 @@ export const RightBox = ({ pokemon }: Props): JSX.Element => (
           <StatBar
             title="Experience"
             baseStat={pokemon?.base_experience}
+            maxStat={statsRange.experience.max}
             isEmptyData={!pokemon}
             chargeColor="green"
           />

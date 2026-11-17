@@ -1,5 +1,6 @@
 import React from 'react';
 import { useGetPokemonById } from 'src/apollo/queries/apollo-hooks';
+import { StatsRange } from 'src/apollo/types';
 import { Image as Img } from 'src/components/ui';
 import { Close } from 'src/components/ui/icons';
 import { ColorNameType, ColorType } from 'src/theme';
@@ -11,10 +12,11 @@ import { RightBox } from './RightBox';
 
 type Props = {
   id: number;
+  statsRange: StatsRange;
   closeModal: VoidFunction;
 };
 
-export const PokemonCardModal = React.memo(({ id, closeModal }: Props): JSX.Element => {
+export const PokemonCardModal = React.memo(({ id, statsRange, closeModal }: Props): JSX.Element => {
   const { data } = useGetPokemonById({ id });
 
   const pokemon = data?.pokemon.at(0);
@@ -38,7 +40,7 @@ export const PokemonCardModal = React.memo(({ id, closeModal }: Props): JSX.Elem
           </Types>
         </LeftBox>
 
-        <RightBox pokemon={pokemon} />
+        <RightBox pokemon={pokemon} statsRange={statsRange} />
       </Container>
     </BackGround>
   );
