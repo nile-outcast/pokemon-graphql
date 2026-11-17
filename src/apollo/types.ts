@@ -41,7 +41,6 @@ export type FullPokemon = CorePokemon & {
     generation_id: number;
     pokemonspeciesflavortexts: Array<{
       flavor_text: string;
-      language_id: number;
     }>;
   };
   pokemonabilities: Array<{

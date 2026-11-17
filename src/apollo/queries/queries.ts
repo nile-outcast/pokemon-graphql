@@ -75,9 +75,10 @@ export const Get_Pokemon_By_Id = gql`
 
       pokemonspecy {
         generation_id
-        pokemonspeciesflavortexts(where: { language_id: { _in: 9 } }) {
+        pokemonspeciesflavortexts(
+          where: { language: { name: { _eq: "en" } }, version: { name: { _eq: "omega-ruby" } } }
+        ) {
           flavor_text
-          language_id
         }
       }
 
