@@ -9,7 +9,8 @@ const pokemonKeyArgs = [
 const shapeKeyArgs = ['where'];
 
 export const client = new ApolloClient({
-  uri: 'https://graphql.pokeapi.co/v1beta2',
+  uri: '/v1beta2',
+  assumeImmutableResults: true,
   cache: new InMemoryCache({
     typePolicies: {
       Query: {

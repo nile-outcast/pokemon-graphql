@@ -7,11 +7,10 @@
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
-    "eslint": "eslint -c .eslintrc.js './src/**/*.{ts,tsx}'",
-    "fix-eslint:staged": "eslint --fix -c .eslintrc.js",
-    "fix-eslint": "eslint --fix -c .eslintrc.js './src/**/*.{ts,tsx}'",
-    "eslint-validate": "eslint --no-ignore --max-warnings=0 --fix -c .eslintrc.js './src/**/!(*.test).{ts,tsx}'",
-    "fix": "yarn fix-eslint",
+    "lint": "eslint -c .eslintrc.js './src/**/*.{ts,tsx}'",
+    "fix-lint:staged": "eslint --fix -c .eslintrc.js",
+    "fix-lint": "eslint --fix -c .eslintrc.js './src/**/*.{ts,tsx}'",
+    "lint-validate": "eslint --no-ignore --max-warnings=0 --fix -c .eslintrc.js './src/**/!(*.test).{ts,tsx}'",
     "ts-check": "tsc --noEmit -p tsconfig.json 2>&1 | head -20"
   },
   "lint-staged": {
@@ -21,7 +20,6 @@
     ]
   },
   "devDependencies": {
-    "@apollo/client": "^3.5.10",
     "@testing-library/jest-dom": "^5.14.1",
     "@testing-library/react": "^13.0.0",
     "@testing-library/user-event": "^13.2.1",
@@ -44,6 +42,7 @@
     "styled-components": "^5.3.5"
   },
   "dependencies": {
+    "@apollo/client": "3.11.10",
     "graphql": "^16.3.0",
     "react": "^17.0.2",
     "react-dom": "^17.0.2",
@@ -64,5 +63,6 @@
       "last 1 safari version"
     ]
   },
-  "packageManager": "yarn@4.7.0"
+  "packageManager": "yarn@4.7.0",
+  "proxy": "https://graphql.pokeapi.co"
 }
