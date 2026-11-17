@@ -37,7 +37,7 @@ export const Header = (): JSX.Element => {
           </LogoBox>
 
           <HiddenBox>
-            <NavBar />
+            <NavBar onClose={() => setOpenMenu(false)} />
             <ThemeToggle />
           </HiddenBox>
 

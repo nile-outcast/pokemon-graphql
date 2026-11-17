@@ -2,10 +2,14 @@ import { NavLink } from 'react-router-dom';
 import { routes } from 'src/routes';
 import styled from 'styled-components';
 
-export const NavBar = (): JSX.Element => (
+type Props = {
+  onClose: VoidFunction;
+};
+
+export const NavBar = ({ onClose }: Props): JSX.Element => (
   <NavBox>
     {routes.map((route, idx) => (
-      <LinkText key={idx} to={route.path} exact>
+      <LinkText key={idx} to={route.path} exact onClick={onClose}>
         {route.label}
       </LinkText>
     ))}
