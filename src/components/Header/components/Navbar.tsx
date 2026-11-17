@@ -1,4 +1,3 @@
-import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { routes } from 'src/routes';
 import styled from 'styled-components';
@@ -7,7 +6,7 @@ export const NavBar = (): JSX.Element => (
   <NavBox>
     {routes.map((route, idx) => (
       <LinkText key={idx} to={route.path} exact>
-        {route.component}
+        {route.label}
       </LinkText>
     ))}
   </NavBox>

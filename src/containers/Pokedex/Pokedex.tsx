@@ -10,7 +10,7 @@ import styled from 'styled-components';
 import { Filters, PokemonCard, PokemonCardModal } from './components';
 import { buildQueryString, useQueryParams } from './queryParams';
 
-export const Pokedex = (): React.ReactElement => {
+export default function Pokedex(): React.ReactElement {
   const [limit, setLimit] = React.useState(document.documentElement.clientWidth > 768 ? 21 : 20);
 
   React.useLayoutEffect(() => {
@@ -95,7 +95,7 @@ export const Pokedex = (): React.ReactElement => {
       </Container>
     </>
   );
-};
+}
 
 const Container = styled.div`
   display: flex;

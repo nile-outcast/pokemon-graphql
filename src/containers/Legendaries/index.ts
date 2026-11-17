@@ -1,1 +1,1 @@
-export { Legendaries } from './Legendaries';
+export { default } from './Legendaries';

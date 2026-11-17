@@ -6,7 +6,7 @@ import styled from 'styled-components';
 
 import { BannerComplete } from './components/BannerComplete';
 
-export const Home = (): JSX.Element => {
+export default function Home(): JSX.Element {
   const history = useHistory();
 
   const handleClick = React.useCallback(() => history.push('/pokedex'), [history]);
@@ -34,7 +34,7 @@ export const Home = (): JSX.Element => {
       <Footer />
     </Container>
   );
-};
+}
 
 const Container = styled.div`
   position: relative;

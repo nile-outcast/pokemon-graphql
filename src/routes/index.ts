@@ -1,1 +1,1 @@
-export { Routes, routes } from './Routes';
+export * from './Routes';

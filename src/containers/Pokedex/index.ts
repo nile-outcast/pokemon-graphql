@@ -1,1 +1,1 @@
-export { Pokedex } from './Pokedex';
+export { default } from './Pokedex';

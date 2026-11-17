@@ -9,7 +9,7 @@ import { Shape } from './components/Shape';
 
 const LIMIT = 5;
 
-export const Legendaries = (): JSX.Element => {
+export default function Legendaries(): JSX.Element {
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
 
   const { data, loading, fetchMore } = useGetPokemonShapes({
@@ -47,7 +47,7 @@ export const Legendaries = (): JSX.Element => {
       <Footer />
     </Container>
   );
-};
+}
 
 const Container = styled.div`
   display: flex;
