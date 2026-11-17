@@ -1,11 +1,21 @@
 import { QueryResult, useQuery } from '@apollo/client';
+import { useMemo } from 'react';
 
-import { BasePokemonData, CorePokemon, FullPokemon, GetPokemonsVars } from '../types';
+import {
+  BasePokemonData,
+  CorePokemon,
+  FullPokemon,
+  GetPokemonsVars,
+  StatName,
+  statNames,
+  StatsRange,
+} from '../types';
 import {
   Get_Pokemon_By_Id,
   Get_Pokemon_Shapes,
   Get_Pokemons,
   Get_Pokemons_By_Shape_Id,
+  Get_Stats_Range,
 } from './queries';
 
 type GetPokemonsData = {
@@ -67,7 +77,6 @@ type GetPokemonShapesVars = {
 
 type GetPokemonShapesData = {
   pokemonshape: Array<BasePokemonData>;
-  /* Общее количество форм */
   pokemonshape_aggregate: {
     aggregate: {
       count: number;
@@ -106,3 +115,61 @@ export const useGetPokemonsByShapeId = (
     /* skeleton-Shape без shapeId не должен стрелять запросом */
     skip: !vars.shapeId,
   });
+
+type GetStatsRangeData = {
+  stat: Array<{
+    id: number;
+    name: StatName;
+    pokemonstats_aggregate: {
+      aggregate: {
+        min: { base_stat: number };
+        max: { base_stat: number };
+      };
+    };
+  }>;
+  pokemon_aggregate: {
+    aggregate: {
+      max: { base_experience: number };
+      min: { base_experience: number };
+    };
+  };
+};
+
+const isStatName = (name: string): name is StatName => statNames.some((stat) => stat === name);
+
+const toStatsRange = (data?: GetStatsRangeData): StatsRange => {
+  if (!data) {
+    return {} as StatsRange;
+  }
+
+  const statsRange = data.stat.reduce<StatsRange>((acc, stat) => {
+    if (isStatName(stat.name)) {
+      return {
+        ...acc,
+        [stat.name]: {
+          min: stat.pokemonstats_aggregate.aggregate.min.base_stat,
+          max: stat.pokemonstats_aggregate.aggregate.max.base_stat,
+        },
+      };
+    }
+
+    return acc;
+  }, {} as StatsRange);
+
+  return {
+    ...statsRange,
+    experience: {
+      min: data.pokemon_aggregate.aggregate.min.base_experience,
+      max: data.pokemon_aggregate.aggregate.max.base_experience,
+    },
+  };
+};
+
+export const useGetStatsRange = (): QueryResult<GetStatsRangeData> & {
+  statsRange: StatsRange;
+} => {
+  const result = useQuery<GetStatsRangeData>(Get_Stats_Range);
+  const statsRange = useMemo(() => toStatsRange(result.data), [result.data]);
+
+  return { ...result, statsRange };
+};

@@ -58,4 +58,8 @@ export enum StatLabel {
   speed = 'Speed',
 }
 
+export const statNames = Object.keys(StatLabel);
+
 export type StatName = keyof typeof StatLabel;
+
+export type StatsRange = Record<StatName | 'experience', { min: number; max: number }>;

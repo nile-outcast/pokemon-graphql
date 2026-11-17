@@ -122,3 +122,32 @@ export const Get_Pokemons_By_Shape_Id = gql`
     }
   }
 `;
+
+export const Get_Stats_Range = gql`
+  query GetStatsRange {
+    stat(order_by: { id: asc }) {
+      id
+      name
+      pokemonstats_aggregate {
+        aggregate {
+          min {
+            base_stat
+          }
+          max {
+            base_stat
+          }
+        }
+      }
+    }
+    pokemon_aggregate {
+      aggregate {
+        max {
+          base_experience
+        }
+        min {
+          base_experience
+        }
+      }
+    }
+  }
+`;
