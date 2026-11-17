@@ -76,14 +76,14 @@ const BackGround = styled.div`
       height: 64px;
       background-color: ${({ theme }) => theme.colors.black}00;
       transition-property: background-color, height;
-      transition-duration: 1s, 0s;
-      transition-delay: 0s, 1s;
+      transition-duration: 0.5s, 0s;
+      transition-delay: 0s, 0.5s;
     }
     &[data-menu='true'] {
       position: fixed;
       height: 100vh;
       background-color: ${({ theme }) => theme.colors.black}50;
-      transition: background-color 1s;
+      transition: background-color 0.5s;
     }
   }
 `;
@@ -98,7 +98,7 @@ const Container = styled.div`
   overflow: hidden;
 
   transition-property: border-radius, height;
-  transition-duration: 1s, 1s;
+  transition-duration: 0.5s, 0.5s;
 
   @media ${({ theme }) => theme.breakpoints.tablet} {
     padding: 0 12px 0 20px;
@@ -121,17 +121,17 @@ const Container = styled.div`
       & > :first-child > svg {
         width: 58px;
         height: 22px;
-        transition: all 1s;
+        transition: all 0.5s;
       }
       & > :nth-child(2) {
         visibility: hidden;
         opacity: 0;
-        transition: all 1s;
+        transition: all 0.5s;
       }
       & > :last-child {
         visibility: visible;
         opacity: 1;
-        transition: all 1s 0.3s;
+        transition: all 0.5s 0.3s;
       }
     }
 
@@ -144,13 +144,13 @@ const Container = styled.div`
       & > :first-child > svg {
         width: 138px;
         height: 51px;
-        transition: all 1s;
+        transition: all 0.5s;
       }
       & > :nth-child(2) {
         min-width: 260px;
         visibility: visible;
         opacity: 1;
-        transition: opacity 1s;
+        transition: opacity 0.5s;
       }
       & > :last-child {
         visibility: hidden;
