@@ -5,6 +5,7 @@ type Props = {
   title: string;
   isEmptyData: boolean;
   baseStat?: number;
+  maxStat?: number;
   chargeColor?: ColorNameType;
 };
 
@@ -12,16 +13,22 @@ export const StatBar = ({
   title,
   isEmptyData,
   baseStat,
+  maxStat,
   chargeColor = 'yellow',
 }: Props): JSX.Element => {
   return (
     <>
-      <StatBarText>{title}</StatBarText>
+      <StatBarText data-empty={isEmptyData}>{title}</StatBarText>
       <StatBarText data-empty={isEmptyData}>
         <strong>{!isEmptyData && `${baseStat},00`}</strong>
       </StatBarText>
       <ChargeBox data-empty={isEmptyData}>
-        {!isEmptyData && baseStat && <Charge width={baseStat / 10} bgcolor={chargeColor} />}
+        {!isEmptyData && (
+          <Charge
+            width={baseStat && maxStat ? (baseStat / maxStat) * 100 : 0}
+            bgcolor={chargeColor}
+          />
+        )}
       </ChargeBox>
     </>
   );
@@ -58,7 +65,6 @@ const ChargeBox = styled.div`
   margin-top: 3px;
 
   @media ${({ theme }) => theme.breakpoints.mobile} {
-    width: 85%;
     height: 8px;
     margin-top: 12px;
   }

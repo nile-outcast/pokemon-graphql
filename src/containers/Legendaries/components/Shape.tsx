@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useGetPokemonsByShapeId } from 'src/apollo/queries/apollo-hooks';
-import { BasePokemonData } from 'src/apollo/types';
+import { BasePokemonData, StatsRange } from 'src/apollo/types';
 import { TitleH1 } from 'src/components/ui';
 import { ArrowCarousel } from 'src/components/ui/icons/ArrowCarousel';
 import { useIntersectionObserver } from 'src/hooks';
@@ -14,9 +14,10 @@ const POKEMON_LIMIT = 10;
 
 type Props = {
   shape?: BasePokemonData;
+  statsRange: StatsRange;
 };
 
-export const Shape = React.memo(({ shape }: Props): JSX.Element => {
+export const Shape = React.memo(({ shape, statsRange }: Props): JSX.Element => {
   const carouselRef = React.useRef<HTMLDivElement>(null);
 
   const { data, loading, fetchMore } = useGetPokemonsByShapeId({
@@ -44,9 +45,56 @@ export const Shape = React.memo(({ shape }: Props): JSX.Element => {
     loading,
   });
 
-  const [selectedId, setSelectedId] = React.useState<number>();
+  const [selectedIdx, setSelectedIdx] = React.useState<number>(0);
 
-  const currentPokemonId = selectedId ?? pokemons?.at(0)?.id;
+  const currentPokemonId = pokemons?.at(selectedIdx)?.id;
+
+  const scrollToActivePokemon = React.useCallback((): void => {
+    const container = carouselRef.current;
+
+    if (!container) return;
+
+    // Ищем активный элемент ТОЛЬКО внутри текущего контейнера
+    const activeElement = container.querySelector<HTMLElement>('[data-selected="true"]');
+
+    if (!activeElement) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const elementRect = activeElement.getBoundingClientRect();
+
+    // Проверяем, выходит ли элемент за левую или правую границу контейнера
+    const offsetLeft = elementRect.left - containerRect.left;
+    const offsetRight = elementRect.right - containerRect.right;
+
+    if (offsetLeft < 0) {
+      // Элемент скрыт слева — докручиваем влево
+      container.scrollBy({ left: offsetLeft, behavior: 'smooth' });
+    } else if (offsetRight > 0) {
+      // Элемент скрыт справа — докручиваем вправо
+      container.scrollBy({ left: offsetRight, behavior: 'smooth' });
+    }
+  }, []);
+
+  const handleClickPrev = React.useCallback((): void => {
+    setSelectedIdx((prev) => Math.max(0, prev - 1));
+    requestAnimationFrame(() => {
+      scrollToActivePokemon();
+    });
+  }, [scrollToActivePokemon]);
+
+  const handleClickNext = React.useCallback((): void => {
+    if (loaded === 0) {
+      return;
+    }
+
+    setSelectedIdx((prev) => Math.min(loaded - 1, prev + 1));
+
+    requestAnimationFrame(() => {
+      scrollToActivePokemon();
+    });
+  }, [loaded, scrollToActivePokemon]);
+
+  const handleSelect = React.useCallback((idx: number) => setSelectedIdx(idx), []);
 
   return (
     <Content>
@@ -55,10 +103,12 @@ export const Shape = React.memo(({ shape }: Props): JSX.Element => {
       </ShapeTitle>
       <Line />
 
-      <CurrentPokemonCard id={currentPokemonId} />
+      <CurrentPokemonCard id={currentPokemonId} statsRange={statsRange} />
 
       <CarouselBox>
-        <ArrowBox>
+        <ArrowBox
+          data-disabled={currentPokemonId === undefined || currentPokemonId === pokemons?.at(0)?.id}
+          onClick={handleClickPrev}>
           <Arrow />
         </ArrowBox>
 
@@ -66,9 +116,10 @@ export const Shape = React.memo(({ shape }: Props): JSX.Element => {
           {dataValidation(pokemons, POKEMON_LIMIT).map((pokemon, idx) => (
             <div key={pokemon?.id ?? `load-${idx}`}>
               <ShapePokemonCard
+                idx={idx}
                 pokemon={pokemon}
-                onClick={setSelectedId}
                 isSelected={Boolean(currentPokemonId) && currentPokemonId === pokemon?.id}
+                onSelect={handleSelect}
               />
             </div>
           ))}
@@ -76,14 +127,21 @@ export const Shape = React.memo(({ shape }: Props): JSX.Element => {
           {isFetching &&
             dataValidation([], 3).map((_, idx) => (
               <div key={`fetch-${idx}`}>
-                <ShapePokemonCard />
+                <ShapePokemonCard idx={idx} />
               </div>
             ))}
 
           <Sentinel ref={sentinelRef} />
         </Carousel>
 
-        <ArrowBox data-right>
+        <ArrowBox
+          data-right
+          data-disabled={
+            isFetching ||
+            currentPokemonId === undefined ||
+            currentPokemonId === pokemons?.at(-1)?.id
+          }
+          onClick={handleClickNext}>
           <Arrow />
         </ArrowBox>
       </CarouselBox>
@@ -119,6 +177,7 @@ const ShapeTitle = styled(TitleH1)`
 
 const CarouselBox = styled.div`
   display: flex;
+  align-items: center;
   margin-inline: -16px;
 
   @media ${({ theme }) => theme.breakpoints.desktop} {
@@ -131,7 +190,7 @@ const Carousel = styled.div`
   width: 100%;
   padding-block: 12px;
   margin-inline: 16px;
-  overflow-x: scroll;
+  overflow-x: auto;
 
   ::-webkit-scrollbar {
     height: 3px;
@@ -160,11 +219,19 @@ const Arrow = styled(ArrowCarousel)`
 const ArrowBox = styled.div`
   display: flex;
   align-items: center;
+  height: max-content;
+  cursor: pointer;
 
   &[data-right='true'] {
     & > svg {
       transform: rotate(180deg);
     }
+  }
+
+  &[data-disabled='true'] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
   }
 `;
 

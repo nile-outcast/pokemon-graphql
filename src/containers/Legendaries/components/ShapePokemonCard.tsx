@@ -1,19 +1,20 @@
-import React from 'react';
+import * as React from 'react';
 import { CorePokemon } from 'src/apollo/types';
 import { Image as Img, TitleH5 } from 'src/components/ui';
 import styled from 'styled-components';
 
 type Props = {
+  idx: number;
   pokemon?: CorePokemon;
-  onClick?: (pokemonId: number) => void;
+  onSelect?: (idx: number) => void;
   isSelected?: boolean;
 };
 
 export const ShapePokemonCard = React.memo(
-  ({ pokemon, isSelected = false, onClick }: Props): JSX.Element => {
+  ({ idx, pokemon, isSelected = false, onSelect }: Props): JSX.Element => {
     const handleClick = (): void => {
-      if (pokemon && onClick) {
-        onClick(pokemon.id);
+      if (pokemon && onSelect) {
+        onSelect(idx);
       }
     };
 

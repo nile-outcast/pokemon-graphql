@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useGetPokemonShapes } from 'src/apollo/queries/apollo-hooks';
+import { useGetPokemonShapes, useGetStatsRange } from 'src/apollo/queries/apollo-hooks';
 import { Footer } from 'src/components';
 import { useIntersectionObserver } from 'src/hooks';
 import { dataValidation } from 'src/utils';
@@ -11,6 +11,8 @@ const LIMIT = 5;
 
 export default function Legendaries(): JSX.Element {
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
+
+  const { statsRange } = useGetStatsRange();
 
   const { data, loading, fetchMore } = useGetPokemonShapes({
     limit: LIMIT,
@@ -36,10 +38,13 @@ export default function Legendaries(): JSX.Element {
     <Container ref={scrollContainerRef}>
       <Content>
         {dataValidation(data?.pokemonshape, LIMIT).map((shape, idx) => (
-          <Shape key={shape?.id ?? `load-${idx}`} shape={shape} />
+          <Shape key={shape?.id ?? `load-${idx}`} shape={shape} statsRange={statsRange} />
         ))}
 
-        {isFetching && dataValidation([], 2).map((_, idx) => <Shape key={`fetch-${idx}`} />)}
+        {isFetching &&
+          dataValidation([], 2).map((_, idx) => (
+            <Shape key={`fetch-${idx}`} statsRange={statsRange} />
+          ))}
       </Content>
 
       <Sentinel ref={sentinelRef} />

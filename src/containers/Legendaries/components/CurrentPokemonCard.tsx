@@ -1,25 +1,41 @@
 import { useGetPokemonById } from 'src/apollo/queries/apollo-hooks';
-import { Image as Img, TitleH1 } from 'src/components/ui';
+import { StatLabel, StatsRange } from 'src/apollo/types';
+import { Image as Img, StatBar, TitleH1 } from 'src/components/ui';
+import { dataValidation } from 'src/utils';
 import styled from 'styled-components';
 
 type Props = {
   id?: number;
+  statsRange: StatsRange;
 };
 
-export const CurrentPokemonCard = ({ id }: Props): JSX.Element => {
+export const CurrentPokemonCard = ({ id, statsRange }: Props): JSX.Element => {
   const { data } = useGetPokemonById({ id });
 
   const pokemon = data?.pokemon.at(0);
+  const image = pokemon?.pokemonsprites.at(0)?.sprites;
+  const description = pokemon?.pokemonspecy.pokemonspeciesflavortexts.at(0)?.flavor_text;
 
   return (
     <Content>
-      <ImageBox data-empty={!pokemon}>
-        {pokemon && <Image src={pokemon.pokemonsprites.at(0)?.sprites} />}
-      </ImageBox>
+      <ImageBox data-empty={!pokemon}>{image && <Image src={image} />}</ImageBox>
       <Info>
         <NameTitle data-empty={!pokemon} ellipsis capitalize>
           {pokemon?.name}
         </NameTitle>
+        <Description data-empty={!pokemon}>{description}</Description>
+        <StatList>
+          {dataValidation(pokemon?.pokemonstats, 6).map((stat, idx) => (
+            <div key={stat?.stat.id ?? `load-${idx}`}>
+              <StatBar
+                title={stat ? StatLabel[stat.stat.name] : ''}
+                baseStat={stat?.base_stat}
+                maxStat={stat && statsRange[stat.stat.name].max}
+                isEmptyData={!stat}
+              />
+            </div>
+          ))}
+        </StatList>
       </Info>
     </Content>
   );
@@ -70,11 +86,11 @@ const Image = styled(Img)`
 `;
 
 const Info = styled.div`
+  flex-grow: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
-  flex-basis: 450px;
   overflow: hidden;
 `;
 
@@ -91,5 +107,33 @@ const NameTitle = styled(TitleH1)`
 
   &[data-empty='true'] {
     width: 70%;
+  }
+`;
+
+const Description = styled.p`
+  flex-basis: 70px;
+  width: 100%;
+
+  &[data-empty='true'] {
+    border-radius: 24px;
+  }
+`;
+
+const StatList = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px 12px;
+  width: 100%;
+
+  & > * {
+    min-height: 40px;
+  }
+
+  @media ${({ theme }) => theme.breakpoints.desktop} {
+    gap: 20px 40px;
+
+    & > * {
+      min-height: 48px;
+    }
   }
 `;
